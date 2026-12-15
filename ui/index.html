@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Causeway: multi-hop trace and causal attribution</title>
+    <meta name="description" content="Live causal flamegraph console: every agent's blast radius, the critical path, and the exact chain from the root prompt to any flagged span." />
+    <meta name="theme-color" content="#0a0d12" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand-row">
+        <h1 class="brand">Causeway <span class="brand-sub">Causal attribution</span></h1>
+        <select id="window" class="select" aria-label="Time window">
+          <option value="15m">Last 15 min</option>
+          <option value="1h" selected>Last hour</option>
+          <option value="6h">Last 6 hours</option>
+          <option value="24h">Last 24 hours</option>
+          <option value="7d">Last 7 days</option>
+        </select>
+      </div>
+      <dl class="metrics" aria-label="Totals">
+        <div class="metric"><dt>Workflows</dt><dd id="m-workflows">0</dd></div>
+        <div class="metric metric--warn"><dt>Anomalous</dt><dd id="m-anomalous">0</dd></div>
+        <div class="metric"><dt>Tokens</dt><dd id="m-tokens">0</dd></div>
+        <div class="metric metric--info"><dt>Cost</dt><dd id="m-cost">$0</dd></div>
+        <div class="metric metric--deny"><dt>Errors</dt><dd id="m-errors">0</dd></div>
+      </dl>
+    </header>
+
+    <main class="layout">
+      <aside class="sidebar" aria-labelledby="sidebar-title">
+        <div class="sidebar-head">
+          <h2 id="sidebar-title">Workflows</h2>
+          <div class="filters">
+            <label class="check"><input type="checkbox" id="f-anomalous" /> Anomalous only</label>
+            <select id="sort" class="select select--sm" aria-label="Sort by">
+              <option value="">Most recent</option>
+              <option value="cost">Highest cost</option>
+              <option value="duration">Longest</option>
+              <option value="severity">Most severe</option>
+            </select>
+          </div>
+          <div class="search-box">
+            <input type="search" id="search" class="search" placeholder="Search workflows…" />
+          </div>
+        </div>
+        <div class="sidebar-body" id="workflows" role="list"></div>
+      </aside>
+
+      <section class="stage" aria-labelledby="stage-title">
+        <div id="empty" class="empty">
+          <p class="empty-title">Select a workflow to see its causal graph</p>
+          <p class="empty-sub">Every agent's blast radius, the critical path, and attribution from the root prompt to every side effect.</p>
+        </div>
+        <div id="detail" class="detail" hidden>
+          <div class="detail-head">
+            <h2 id="stage-title" class="detail-title"></h2>
+            <dl class="detail-meta">
+              <div><dt>Duration</dt><dd id="d-duration"></dd></div>
+              <div><dt>Spans</dt><dd id="d-spans"></dd></div>
+              <div><dt>Cost</dt><dd id="d-cost"></dd></div>
+              <div><dt>Tokens</dt><dd id="d-tokens"></dd></div>
+              <div><dt>Agents</dt><dd id="d-agents"></dd></div>
+            </dl>
+          </div>
+          <div class="tabs">
+            <button class="tab tab--active" data-tab="flamegraph">Flamegraph</button>
+            <button class="tab" data-tab="dependencies">Dependencies</button>
+            <button class="tab" data-tab="anomalies">Anomalies <span id="anomaly-badge" class="badge" hidden></span></button>
+          </div>
+          <div class="tab-panel tab-panel--active" id="panel-flamegraph">
+            <div id="flamegraph" class="flamegraph"></div>
+          </div>
+          <div class="tab-panel" id="panel-dependencies" hidden>
+            <svg id="dep-graph" class="dep-graph" aria-label="Agent and tool dependency graph"></svg>
+          </div>
+          <div class="tab-panel" id="panel-anomalies" hidden>
+            <div id="anomaly-list" class="anomaly-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="inspector" aria-labelledby="inspector-title" hidden>
+        <button class="inspector-close" id="inspector-close" aria-label="Close inspector">&times;</button>
+        <h3 id="inspector-title" class="inspector-title"></h3>
+        <dl class="inspector-meta" id="inspector-meta"></dl>
+        <div id="inspector-body" class="inspector-body"></div>
+      </aside>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
