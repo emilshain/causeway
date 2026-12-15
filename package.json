@@ -1,0 +1,29 @@
+{
+  "name": "causeway",
+  "version": "0.1.0",
+  "description": "Multi-hop trace and causal attribution engine for agent systems: OTLP collector, time-partitioned PostgreSQL rollups, anomaly detection and a causal flamegraph console.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "tsx scripts/dev.ts",
+    "start": "tsx src/index.ts",
+    "simulate": "tsx demo/simulate.ts",
+    "db:migrate": "tsx src/cli.ts migrate",
+    "db:maintain": "tsx src/cli.ts maintain",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --import tsx --test --test-concurrency=1 test/*.test.ts"
+  },
+  "dependencies": {
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "embedded-postgres": "^19.0.0-beta.20",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2"
+  }
+}
