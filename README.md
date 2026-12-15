@@ -136,6 +136,17 @@ ui/                            Causal flamegraph console (TBD, next commit)
 - Partitions are created ahead of data by `ensure_partitions(parent, from_day, to_day)`; the collector calls it on ingest
 - Raw span partitions older than `RETENTION_DAYS` are dropped; rollup partitions kept 4× longer
 
+## Tests
+
+**Smoke test** (requires a running database; `npm run dev` starts one):
+
+```bash
+npm run dev              # terminal 1: embedded pg + app + simulator
+npm test                 # terminal 2: submit one workflow, verify it settled and queried
+```
+
+The test sends one `rogue_loop` workflow from the simulator, waits for it to settle, and checks that anomalies were detected and the workflow is queryable.
+
 ## Development roadmap
 
 - [x] OTLP collector, stitching, partitioned schema
@@ -144,9 +155,10 @@ ui/                            Causal flamegraph console (TBD, next commit)
 - [x] Minute rollups, latency histograms (quarter-octave buckets)
 - [x] HTTP server, query API, SSE
 - [x] Multi-agent simulator (3 agents, A2A + MCP, 7 scenarios)
-- [ ] Causal flamegraph UI (D3 or Canvas, next commit)
-- [ ] Deployment docs (Docker Compose, Railway, Fly.io)
-- [ ] Integration tests (simulator → collector → query, anomaly coverage)
+- [x] Causal flamegraph UI (plain HTML/CSS/JS, IBM Plex, live SSE)
+- [x] Smoke test (simulator → collector → analyzer → query)
+- [ ] Deployment docs (Docker Compose, Fly.io, Railway)
+- [ ] Anomaly coverage tests (one test per detector)
 
 ## License
 
